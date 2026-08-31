@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sipnayan Showdown: Integer Quest</title>
+<style>
+*{box-sizing:border-box} :root{--blue:#0038a8;--red:#ce1126;--gold:#fcd116;--ink:#172554;--bg:#eff8ff;--green:#15803d}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#dff3ff,#fffbea 50%,#ffe5e8);min-height:100vh}
+body:before{content:"−10 −9 −8 −7 −6 −5 −4 −3 −2 −1 0 +1 +2 +3 +4 +5 +6 +7 +8 +9 +10";position:fixed;bottom:12px;left:0;right:0;text-align:center;font-size:20px;font-weight:900;letter-spacing:3px;color:#0038a81c;pointer-events:none}
+header{text-align:center;padding:16px 12px 5px}.flag{height:10px;max-width:900px;margin:auto;border-radius:9px;background:linear-gradient(90deg,var(--blue) 0 33%,white 33% 66%,var(--red) 66%)}
+h1{margin:8px 0 0;font-size:clamp(30px,6vw,58px);color:var(--blue);text-shadow:2px 2px white}.sub{font-weight:900;color:#7f1d1d}
+.wrap{max-width:1100px;margin:auto;padding:12px 16px 60px}.screen{display:none}.screen.active{display:block}.card{background:#fffffff2;border:3px solid #bfdbfe;border-radius:26px;padding:22px;box-shadow:0 12px 30px #173b7b22;margin-bottom:16px}
+.hero{text-align:center}.hero .emoji{font-size:92px;animation:bob 1.7s infinite}.hero h2{font-size:clamp(26px,5vw,46px);margin:5px}.tag{display:inline-block;background:#fef3c7;padding:8px 14px;border-radius:99px;font-weight:900}
+@keyframes bob{50%{transform:translateY(-9px) rotate(2deg)}} button,select,input{font:inherit}button{border:0;border-radius:15px;padding:13px 18px;font-weight:900;cursor:pointer;box-shadow:0 5px #0002;transition:.15s}button:hover{transform:translateY(-2px)}button:focus-visible{outline:4px solid #f59e0b}.primary{background:var(--blue);color:#fff}.gold{background:var(--gold)}.danger{background:#fee2e2;color:#991b1b}.green{background:#dcfce7;color:#166534}
+.menu{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:15px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tile{text-align:center;padding:18px;border-radius:20px;background:#eff6ff;border:2px solid #bfdbfe;cursor:pointer}.tile:hover{transform:translateY(-3px);background:#dbeafe}.tile .big{font-size:40px}
+.hud{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}.badge{text-align:center;padding:9px 5px;border-radius:12px;background:#eff6ff;font-weight:900}.hearts{color:#b91c1c}.timer{color:#9a3412}
+.progress{height:13px;background:#e5e7eb;border-radius:99px;overflow:hidden}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--gold),var(--red));transition:.25s}
+.arena{display:grid;grid-template-columns:130px 1fr 130px;gap:14px;align-items:center;margin-top:15px}.char{text-align:center;font-size:70px;animation:bob 1.8s infinite}.char small{display:block;font-size:13px;font-weight:900}.statement{text-align:center;font-size:clamp(25px,4vw,43px);font-weight:1000;padding:27px 14px;background:#f8fafc;border:3px dashed #60a5fa;border-radius:22px;min-height:120px;display:grid;place-items:center}
+.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}.answers button{min-height:58px}.choice{background:#eff6ff;border:3px solid #93c5fd}.feedback{text-align:center;min-height:55px;margin:12px;font-size:19px;font-weight:900}.next{display:none;margin:auto}.numberline{display:flex;overflow-x:auto;justify-content:center;gap:0;padding:15px 5px}.nt{min-width:43px;text-align:center;font-weight:900}.dot{height:9px;width:9px;background:#64748b;border-radius:50%;margin:5px auto}.track{height:34px;background:#e5e7eb;border-radius:30px;position:relative;overflow:hidden}.runner{position:absolute;left:3%;top:1px;font-size:28px;transition:left .6s}
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stage{padding:15px;border-radius:18px;text-align:center;background:#f1f5f9;border:2px solid #cbd5e1;font-weight:900}.stage.unlocked{background:#dbeafe;border-color:#60a5fa}.stage.done{background:#dcfce7;border-color:#86efac}.stage .ico{font-size:35px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rule{padding:14px;border-radius:15px;background:#f8fafc;border-left:6px solid var(--blue)}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #cbd5e1;text-align:left}th{background:#eff6ff}.rowme{background:#fef3c7}
+.modal{position:fixed;inset:0;background:#172554aa;display:none;place-items:center;padding:18px;z-index:20}.modal.show{display:grid}.modal .card{max-width:650px;width:100%;max-height:90vh;overflow:auto}.settings{display:grid;gap:12px}.settings label{font-weight:900;display:flex;justify-content:space-between;gap:15px;padding:12px;background:#f8fafc;border-radius:12px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}.piece{position:absolute;width:9px;height:17px;animation:fall 1.7s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#172554;color:white;padding:13px 18px;border-radius:99px;font-weight:900;display:none;z-index:40}.toast.show{display:block}
+@media(max-width:800px){.grid,.map,.rules{grid-template-columns:1fr 1fr}.hud{grid-template-columns:repeat(3,1fr)}.arena{grid-template-columns:70px 1fr 70px}.char{font-size:45px}.answers{grid-template-columns:1fr}}
+@media(max-width:520px){.grid,.map,.rules{grid-template-columns:1fr}.arena{grid-template-columns:1fr}.char{font-size:55px}.hud{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div><div id="confetti"></div>
+<header><div class="flag"></div><h1>🇵🇭 SIPNAYAN SHOWDOWN</h1><div class="sub">INTEGER QUEST • Master the Operations of Integers!</div></header>
+<div class="wrap">
+
+<section id="home" class="screen active card hero">
+<div class="emoji">🧑‍🎓</div><span class="tag">GRADE 7 MATH ADVENTURE</span>
+<h2>Think Fast. Calculate Smart.<br>Become an Integer Champion!</h2>
+<p>Practice addition, subtraction, multiplication, division, sign rules, absolute value, order of operations, and real-life integer problems.</p>
+<div class="menu">
+<button class="primary" onclick="openMode()">🚀 START GAME</button><button onclick="show('rules')">📚 Integer Rules</button><button onclick="showBoard()">🏆 Leaderboard</button><button onclick="showAchievements()">🏅 Achievements</button><button onclick="openSettings()">⚙️ Settings</button>
+</div>
+</section>
+
+<section id="modes" class="screen card">
+<h2>🎮 Choose Your Game Mode</h2><div class="grid">
+<div class="tile" onclick="begin('sprint')"><div class="big">⚡</div><h3>Integer Sprint</h3><p>Race against time. Choose 30, 60, or 90 seconds.</p></div>
+<div class="tile" onclick="begin('fact')"><div class="big">⚖️</div><h3>Fact or Bluff</h3><p>Decide whether integer statements are true or false.</p></div>
+<div class="tile" onclick="begin('battle')"><div class="big">🏃</div><h3>Integer Battle</h3><p>Answer correctly to move ahead of your rival.</p></div>
+<div class="tile" onclick="showAdventure()"><div class="big">🗺️</div><h3>Integer Adventure</h3><p>Unlock 8 stages from Number Line Village to Champion Arena.</p></div>
+</div><div class="menu"><button onclick="show('home')">🏠 Home</button></div></section>
+
+<section id="adventure" class="screen card"><h2>🗺️ Integer Adventure</h2><p>Complete each stage to unlock the next one.</p><div id="map" class="map"></div><div class="menu"><button onclick="show('modes')">← Game Modes</button></div></section>
+
+<section id="game" class="screen card">
+<div class="hud"><div class="badge" id="difficulty">🟢 EASY</div><div class="badge">Q <span id="q">1</span>/<span id="total">10</span></div><div class="badge hearts" id="hearts">❤️❤️❤️</div><div class="badge">⭐ <span id="score">0</span></div><div class="badge">🔥 <span id="streak">0</span></div><div class="badge timer">⏱️ <span id="clock">15</span></div></div>
+<div class="progress"><div id="bar"></div></div>
+<div class="arena"><div class="char" id="hero">🧑‍🏫<small>Teacher Mia</small></div><div><div class="statement" id="question">...</div><div id="numberline" class="numberline"></div></div><div class="char" id="rival">🧑‍🎓<small>Alex</small></div></div>
+<div id="trackWrap" style="display:none"><div class="track"><div class="runner" id="runner">🏃</div></div></div>
+<div id="answerArea" class="answers"></div><div id="feedback" class="feedback"></div>
+<div class="menu"><button class="next" id="next" onclick="nextQuestion()">NEXT ➜</button><button onclick="pauseGame()">⏸️ Pause</button><button onclick="quitGame()">🏠 Exit</button></div>
+</section>
+
+<section id="result" class="screen card hero"><div class="emoji" id="resultEmoji">🏆</div><h2>GAME COMPLETE!</h2><div id="final" style="font-size:55px;font-weight:1000;color:var(--blue)">0</div><p id="resultStats"></p><h3 id="resultMsg"></h3><div id="badgesEarned"></div><div class="menu"><button class="primary" onclick="openMode()">🎮 Play Again</button><button onclick="showBoard()">🏆 Leaderboard</button><button onclick="show('home')">🏠 Main Menu</button><button onclick="show('rules')">📚 Review Rules</button></div></section>
+
+<section id="rules" class="screen card"><h2>📚 Math Help: Integer Rules</h2><div class="rules">
+<div class="rule"><h3>➕ Addition</h3><b>Same signs:</b> Add absolute values and keep the sign.<br><b>Different signs:</b> Subtract absolute values and keep the sign of the greater absolute value.</div>
+<div class="rule"><h3>➖ Subtraction</h3>Change subtraction to addition of the opposite.<br><b>5 − (−3) = 5 + 3 = 8</b></div>
+<div class="rule"><h3>✖️ Multiplication</h3>Same signs → positive.<br>Different signs → negative.</div>
+<div class="rule"><h3>➗ Division</h3>Same signs → positive.<br>Different signs → negative.</div>
+<div class="rule"><h3>📏 Absolute Value</h3>Distance from zero is never negative.<br><b>|−7| = 7</b></div>
+<div class="rule"><h3>🔢 Order of Operations</h3>Work with parentheses first, then multiplication/division, then addition/subtraction.</div>
+</div><div class="menu"><button onclick="show('home')">🏠 Home</button></div></section>
+
+<section id="leaderboard" class="screen card"><h2>🏆 Top Integer Champions</h2><table><thead><tr><th>#</th><th>Player</th><th>Score</th><th>Accuracy</th><th>Level</th></tr></thead><tbody id="boardBody"></tbody></table><div class="menu"><button class="danger" onclick="clearBoard()">Clear Leaderboard</button><button onclick="show('home')">🏠 Home</button></div></section>
+
+<section id="achievements" class="screen card"><h2>🏅 Achievements</h2><div id="achievementList" class="grid"></div><div class="menu"><button onclick="show('home')">🏠 Home</button></div></section>
+</div>
+
+<div id="settingsModal" class="modal"><div class="card"><h2>⚙️ Settings</h2><div class="settings">
+<label>🔊 Sound Effects <input id="sound" type="checkbox" checked></label>
+<label>⏱️ Timer <input id="timerOn" type="checkbox" checked></label>
+<label>✨ Animations <input id="anim" type="checkbox" checked></label>
+</div><div class="menu"><button class="primary" onclick="saveSettings()">Save</button><button onclick="closeSettings()">Cancel</button></div></div></div>
+<div id="pauseModal" class="modal"><div class="card hero"><div class="emoji">⏸️</div><h2>Game Paused</h2><p>Take a breath. Your timer is frozen.</p><div class="menu"><button class="primary" onclick="resumeGame()">▶️ Resume</button><button onclick="quitGame()">Exit Game</button></div></div></div>
+
+<script>
+const stages=["Number Line Village","Addition Avenue","Subtraction Street","Multiplication Mountain","Division District","Sign Rule Station","Order of Operations Tower","Integer Champion Arena"];
+const icons=["📏","➕","➖","✖️","➗","⚖️","🏰","🏆"];
+const state={mode:"fact",level:"easy",questions:[],i:0,score:0,lives:3,streak:0,best:0,correct:0,answered:0,seconds:15,timer:null,paused:false,settings:JSON.parse(localStorage.getItem("sipSettings")||'{"sound":true,"timer":true,"anim":true}'),adventure:+localStorage.getItem("sipAdventure")||0};
+
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function openMode(){show("modes")}
+function showAdventure(){renderMap();show("adventure")}
+function beep(ok=true){
+ if(!state.settings.sound)return;
+ try{let A=window.AudioContext||window.webkitAudioContext,c=new A(),o=c.createOscillator(),g=c.createGain();o.type=ok?"sine":"triangle";o.frequency.value=ok?720:180;g.gain.value=.1;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(ok?.22:.38))}catch(e){}
+}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function int(){return Math.random()<.5?-rnd(1,12):rnd(1,12)}
+function calc(a,op,b){return op==="+"?a+b:op==="−"?a-b:op==="×"?a*b:a/b}
+function qgen(level){
+ let max=level==="easy"?10:level==="average"?20:30, type=rnd(0,8),a=rnd(1,max)*(Math.random()<.5?-1:1),b=rnd(1,max)*(Math.random()<.5?-1:1);
+ if(type===0)return {q:`${fmt(a)} + ${fmt(b)} = ?`,ans:a+b,exp:`Add the integers. ${fmt(a)} + ${fmt(b)} = ${fmt(a+b)}.`};
+ if(type===1)return {q:`${fmt(a)} − ${fmt(b)} = ?`,ans:a-b,exp:`Rewrite subtraction as addition of the opposite: ${fmt(a)} − (${fmt(b)}) = ${fmt(a)} + (${fmt(-b)}).`};
+ if(type===2){a=rnd(1,10)*(Math.random()<.5?-1:1);b=rnd(1,10)*(Math.random()<.5?-1:1);return {q:`${fmt(a)} × ${fmt(b)} = ?`,ans:a*b,exp:`Same signs give positive; different signs give negative. ${fmt(a)} × ${fmt(b)} = ${fmt(a*b)}.`}}
+ if(type===3){b=rnd(1,10)*(Math.random()<.5?-1:1);let ans=rnd(1,10)*(Math.random()<.5?-1:1);a=b*ans;return {q:`${fmt(a)} ÷ ${fmt(b)} = ?`,ans,exp:`${fmt(a)} ÷ ${fmt(b)} = ${fmt(ans)}.`}}
+ if(type===4){let x=int();return {q:`What is |${fmt(x)}|?`,ans:Math.abs(x),exp:`Absolute value is distance from zero, so |${fmt(x)}| = ${Math.abs(x)}.`}}
+ if(type===5){let x=int(),y=int();return {q:`Which is greater: ${fmt(x)} or ${fmt(y)}?`,ans:x>y?1:2,choices:[fmt(x),fmt(y)],exp:`On the number line, the integer farther to the right is greater.`}}
+ if(type===6){let x=rnd(1,9),a1=int(),b1=int();let ans=a1+b1*x;return {q:`${fmt(a1)} + (${fmt(b1)} × ${x}) = ?`,ans,exp:`Multiply first: ${fmt(b1)} × ${x} = ${fmt(b1*x)}. Then add ${fmt(a1)}.`}}
+ let x=int(),d=rnd(1,8),ans=x+d;return {q:`A diver is at ${fmt(x)} m and rises ${d} m. What is the new position?`,ans,exp:`Rising means adding ${d}: ${fmt(x)} + ${d} = ${fmt(ans)} m.`}
+}
+function fmt(n){return n>0?`+${n}`:`${n}`}
+function makeQuestion(){
+ if(state.mode==="fact"){
+  let x=qgen(state.level), bluff=Math.random()<.48, shown=bluff?x.ans+rnd(1,5)*(Math.random()<.5?-1:1):x.ans;
+  return {q:x.q.replace(" = ?"," = "+fmt(shown)),truth:!bluff,ans:!bluff,exp:`The correct value is ${fmt(x.ans)}. ${x.exp}`};
+ }
+ let x=qgen(state.level);
+ let correct=x.ans, choices=x.choices||[fmt(correct),fmt(correct+rnd(1,5)),fmt(correct-rnd(1,5)),fmt(correct+(Math.random()<.5?10:-10))];
+ if(x.choices){return {q:x.q,choices:shuffle(choices).map((v,j)=>({text:v,val:j===0?x.ans:null})),ans:choices[0],exp:x.exp}}
+ let vals=[correct,correct+rnd(1,5),correct-rnd(1,5),correct+(Math.random()<.5?10:-10)].map(Number);
+ vals=[...new Set(vals)];while(vals.length<4)vals.push(correct+rnd(-9,9));vals=shuffle(vals);
+ return {q:x.q,choices:vals.map(v=>({text:fmt(v),val:v})),ans:correct,exp:x.exp}
+}
+function begin(mode){
+ state.mode=mode;state.level=prompt("Choose difficulty: easy, average, or difficult","easy")?.toLowerCase()||"easy";
+ if(!["easy","average","difficult"].includes(state.level))state.level="easy";
+ state.i=0;state.score=0;state.lives=3;state.streak=0;state.best=0;state.correct=0;state.answered=0;
+ let n=mode==="sprint"?999:10;state.questions=[];for(let k=0;k<Math.min(n,50);k++)state.questions.push(makeQuestion());
+ show("game");$("difficulty").textContent=state.level==="easy"?"🟢 EASY":state.level==="average"?"🟡 AVERAGE":"🔴 DIFFICULT";
+ $("trackWrap").style.display=mode==="battle"?"block":"none";$("total").textContent=mode==="sprint"?"∞":10;showQ();
+ if(mode==="sprint"){let sec=+prompt("Sprint time: 30, 60, or 90 seconds","60")||60;state.sprint=sec;state.seconds=sec;runSprintTimer()}
+}
+function showQ(){
+ clearInterval(state.timer);state.answered=false;state.seconds=state.mode==="sprint"?state.seconds:15;
+ let x=state.questions[state.i]||makeQuestion();state.questions[state.i]=x;
+ $("q").textContent=state.mode==="sprint"?state.i+1:state.i+1;$("score").textContent=state.score;$("streak").textContent=state.streak;$("hearts").textContent="❤️".repeat(state.lives)+"🖤".repeat(3-state.lives);
+ $("clock").textContent=state.seconds;$("question").textContent=x.q;$("feedback").textContent="";$("next").style.display="none";
+ $("bar").style.width=state.mode==="sprint"?"0":((state.i/10)*100)+"%";
+ let area=$("answerArea");area.innerHTML="";
+ if(state.mode==="fact"){area.innerHTML='<button class="green" onclick="answer(true)">✅ FACT</button><button class="danger" onclick="answer(false)">❌ BLUFF</button>'}
+ else{x.choices.forEach(c=>{let b=document.createElement("button");b.className="choice";b.textContent=c.text;b.onclick=()=>answer(c.val);area.appendChild(b)})}
+ drawNumberLine(); if(state.mode!=="sprint"&&state.settings.timer)runQuestionTimer();
+}
+function drawNumberLine(){let n=$("numberline");n.innerHTML="";for(let i=-6;i<=6;i++){let d=document.createElement("div");d.className="nt";d.innerHTML=`${i>0?"+"+i:i}<div class="dot"></div>`;n.appendChild(d)}}
+function runQuestionTimer(){state.timer=setInterval(()=>{state.seconds--;$("clock").textContent=state.seconds;if(state.seconds<=3)beep(false);if(state.seconds<=0){clearInterval(state.timer);answer("__TIME__")}},1000)}
+function runSprintTimer(){clearInterval(state.timer);state.timer=setInterval(()=>{if(state.paused)return;state.seconds--;$("clock").textContent=state.seconds;if(state.seconds<=10&&state.settings.sound)beep(false);if(state.seconds<=0){clearInterval(state.timer);finish()}},1000)}
+function answer(choice){
+ if(state.answered)return;state.answered=true;clearInterval(state.timer);
+ let x=state.questions[state.i],ok=choice!=="__TIME__"&&choice===x.ans;
+ state.answeredCount=1;state.answered++;state.answered=1;
+ if(ok){state.score+=state.level==="easy"?10:state.level==="average"?20:30;state.correct++;state.streak++;state.best=Math.max(state.best,state.streak);if(state.streak===5){state.score+=10;confetti();toast("🔥 5-COMBO BONUS! +10")}if(state.streak===10){state.score+=25;confetti();toast("🏆 INTEGER MASTER BONUS! +25")}beep(true);$("hero").firstChild.textContent="🤩";$("rival").firstChild.textContent="😮";if(state.mode==="battle")moveRunner(true)}
+ else{state.lives--;state.streak=0;beep(false);$("hero").firstChild.textContent="😯";$("rival").firstChild.textContent="😏";if(state.mode==="battle")moveRunner(false)}
+ $("feedback").innerHTML=(ok?"🎉 <b>Correct!</b> ":"💡 <b>Keep going!</b> ")+(choice==="__TIME__"?"Time's up. ":"")+x.exp;
+ $("feedback").style.color=ok?"#15803d":"#b91c1c";$("score").textContent=state.score;$("streak").textContent=state.streak;$("hearts").textContent="❤️".repeat(state.lives)+"🖤".repeat(3-state.lives);$("next").style.display=state.mode==="sprint"?"none":"block";
+ $("answerArea").querySelectorAll("button").forEach(b=>b.disabled=true);
+ if(state.mode==="sprint"){state.i++;state.questions[state.i]=makeQuestion();setTimeout(()=>{if(state.lives>0&&state.seconds>0)showQ();else finish()},650)}
+}
+function nextQuestion(){if(state.lives<=0||state.i>=9)finish();else{state.i++;showQ()}}
+function moveRunner(ok){let p=Math.min(90,Math.max(3,(state.i+1)*9+(ok?6:-2)));$("runner").style.left=p+"%"}
+function pauseGame(){if(state.mode==="sprint")state.paused=true;clearInterval(state.timer);$("pauseModal").classList.add("show")}
+function resumeGame(){$("pauseModal").classList.remove("show");state.paused=false;if(state.mode==="sprint")runSprintTimer();else if(state.settings.timer)runQuestionTimer()}
+function quitGame(){clearInterval(state.timer);$("pauseModal").classList.remove("show");show("home")}
+function finish(){
+ clearInterval(state.timer);show("result");let total=state.mode==="sprint"?Math.max(1,state.i):10,pct=Math.round(state.correct/total*100);
+ $("final").textContent=state.score+" points";$("resultStats").textContent=`Correct: ${state.correct} • Questions: ${total} • Accuracy: ${pct}% • Best Streak: ${state.best} • Difficulty: ${state.level}`;
+ $("resultMsg").textContent=pct>=90?"Outstanding! You are an Integer Master!":pct>=75?"Great job! Your integer skills are getting stronger!":pct>=60?"Good effort! Review the sign rules and try again!":"Keep practicing! Every challenge helps you improve.";
+ let earned=[];if(state.correct>0)earned.push("🏅 First Win");if(state.best>=5)earned.push("🔥 5 Correct in a Row");if(state.mode==="sprint"&&state.correct>=5)earned.push("⚡ Speed Solver");if(pct>=90)earned.push("🎯 90% Accuracy");$("badgesEarned").textContent=earned.join("  ");saveScore(state.score,pct);if(pct>=75)confetti()
+}
+function saveScore(score,pct){let b=JSON.parse(localStorage.getItem("sipBoard")||"[]");let name=prompt("Enter your nickname for the local leaderboard:","Math Champ")||"Math Champ";b.push({name:name.slice(0,18),score,pct,level:state.level,date:new Date().toLocaleDateString()});b.sort((a,b)=>b.score-a.score);localStorage.setItem("sipBoard",JSON.stringify(b.slice(0,10)))}
+function showBoard(){let b=JSON.parse(localStorage.getItem("sipBoard")||"[]");$("boardBody").innerHTML=b.length?b.map((x,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||i+1}</td><td>${escapeHtml(x.name)}</td><td>${x.score}</td><td>${x.pct}%</td><td>${x.level}</td></tr>`).join(""):"<tr><td colspan=5>No scores yet. Be the first champion!</td></tr>";show("leaderboard")}
+function clearBoard(){if(confirm("Clear the local leaderboard?")){localStorage.removeItem("sipBoard");showBoard()}}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function renderMap(){$("map").innerHTML=stages.map((s,i)=>`<div class="stage ${i<=state.adventure?"unlocked":""} ${i<state.adventure?"done":""}"><div class="ico">${icons[i]}</div>Stage ${i+1}<br>${s}<br><small>${i<=state.adventure?"🔓 Unlocked":"🔒 Locked"}</small></div>`).join("")}
+function showAchievements(){let a=["🏅 First Win","🔥 5 Correct in a Row","⚡ Speed Solver","🧠 Integer Thinker","➕ Addition Ace","➖ Subtraction Star","✖️ Multiplication Master","➗ Division Expert","🎯 90% Accuracy","🏆 Integer Champion"];let b=JSON.parse(localStorage.getItem("sipBoard")||"[]");let best=Math.max(0,...b.map(x=>x.pct));$("achievementList").innerHTML=a.map((x,i)=>{let ok=(i===0&&b.length)||(i===1&&state.best>=5)||(i===2&&b.some(x=>x.pct>=70))||(i===8&&best>=90);return `<div class="tile" style="opacity:${ok?1:.5}"><div class="big">${x.split(" ")[0]}</div><b>${x.substring(x.indexOf(" ")+1)}</b><br>${ok?"UNLOCKED":"Keep practicing!"}</div>`}).join("");show("achievements")}
+function openSettings(){$("sound").checked=state.settings.sound;$("timerOn").checked=state.settings.timer;$("anim").checked=state.settings.anim;$("settingsModal").classList.add("show")}
+function closeSettings(){$("settingsModal").classList.remove("show")}
+function saveSettings(){state.settings={sound:$("sound").checked,timer:$("timerOn").checked,anim:$("anim").checked};localStorage.setItem("sipSettings",JSON.stringify(state.settings));closeSettings();toast("Settings saved!")}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
+function confetti(){if(!state.settings.anim)return;for(let i=0;i<70;i++){let p=document.createElement("i");p.className="piece";p.style.left=Math.random()*100+"vw";p.style.top="-20px";p.style.background=["#0038a8","#ce1126","#fcd116","#16a34a","#7c3aed"][i%5];p.style.animationDelay=Math.random()*.4+"s";$("confetti").appendChild(p);setTimeout(()=>p.remove(),2200)}}
+</script>
+</body>
+</html>
